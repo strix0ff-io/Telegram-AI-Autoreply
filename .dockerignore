@@ -1,0 +1,25 @@
+# Only send Dockerfile inputs to the builder.
+**
+!Dockerfile
+!.dockerignore
+!pyproject.toml
+!uv.lock
+!README.md
+!alembic.ini
+!app/
+!app/**
+!migrations/
+!migrations/**
+# Exclude generated files and secrets even inside source directories.
+**/__pycache__/
+**/*.py[cod]
+**/.env
+**/.env.*
+**/*.log
+**/*.dump
+**/*.sql
+**/*.db
+**/*.sqlite
+**/*.sqlite3
+**/*.pem
+**/*.key

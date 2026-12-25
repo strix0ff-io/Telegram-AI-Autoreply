@@ -1,0 +1,4 @@
+# Local API documentation only. PostgreSQL and Redis remain unpublished.
+services:
+  api:
+    ports: ["127.0.0.1:8000:8000"]

@@ -1,0 +1,33 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: {POSTGRES_USER: test, POSTGRES_PASSWORD: test, POSTGRES_DB: autoreply_test}
+        ports: ["55432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U test -d autoreply_test"
+          --health-interval 2s --health-timeout 3s --health-retries 30
+      redis:
+        image: redis:7.4-alpine
+        ports: ["56379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 2s --health-timeout 3s --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: {version: "0.13.3", python-version: "3.12"}
+      - run: uv sync --frozen --extra dev
+      - run: uv run ruff check app tests migrations
+      - run: uv run ruff format --check --output-format concise app tests migrations
+      - run: uv run pytest --cov=app --cov-report=term-missing --junitxml=test-results/pytest.xml
+      - run: uv run python tests/check_migrations.py
+      - run: docker build -t business-autoreply:ci .
+      - run: uv run python tests/smoke.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: test-results, path: test-results/}

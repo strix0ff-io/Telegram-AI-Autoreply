@@ -1,0 +1,19 @@
+services:
+  fake:
+    image: business-autoreply:local
+    command: [uvicorn, fakes:app, --app-dir, /opt/fakes, --host, 0.0.0.0, --port, "8088", --no-access-log]
+    volumes: ["./tests/support:/opt/fakes:ro"]
+    read_only: true
+    tmpfs: [/tmp]
+    networks: [outbound]
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8088/live')"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+  bot:
+    depends_on:
+      fake: {condition: service_healthy}
+  worker:
+    depends_on:
+      fake: {condition: service_healthy}
