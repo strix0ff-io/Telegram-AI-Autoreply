@@ -27,7 +27,7 @@ You need Docker with Compose, a Telegram account that can connect a bot, and a r
 1. Clone the repository and copy the environment file.
 
    ```sh
-   git clone https://github.com/strix0ff/Telegram-AI-Autoreply.git
+   git clone https://github.com/strix0ff-io/Telegram-AI-Autoreply.git
    cd Telegram-AI-Autoreply
    ```
 
